@@ -1,0 +1,7 @@
+Ondes — Strangelove
+
+Instrument électronique à ruban, d'après les ondes musicales des années 1930 : timbres mélangeables (Onde, Creux, Gambe, Nasillard, Octaviant, Souffle), touche d'intensité, glissandi, et quatre diffuseurs (Principal, Résonance, Métallique, Palme).
+
+Cet installateur ajoute le plugin VST3, le plugin Audio Unit et l'application autonome. Vous pouvez choisir les éléments à l'étape « Personnaliser ».
+
+Après l'installation, relancez votre logiciel de musique (ou relancez une recherche de plugins) pour qu'il trouve l'instrument.

@@ -1,0 +1,8 @@
+build/
+dist/
+installer/windows/dist/
+.DS_Store
+build9/
+tools/out/
+tools/render
+analysis/*.png

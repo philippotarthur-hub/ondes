@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Ondes</title>
+    <welcome file="welcome.txt"/>
+    <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <domains enable_localSystem="true"/>
+    <choices-outline>
+        <line choice="vst3"/>
+        <line choice="au"/>
+        <line choice="standalone"/>
+    </choices-outline>
+    <choice id="vst3" title="Plugin VST3" description="Installé dans /Library/Audio/Plug-Ins/VST3">
+        <pkg-ref id="com.strangelove.ondes.vst3"/>
+    </choice>
+    <choice id="au" title="Plugin Audio Unit" description="Installé dans /Library/Audio/Plug-Ins/Components (Logic, Live, GarageBand…)">
+        <pkg-ref id="com.strangelove.ondes.au"/>
+    </choice>
+    <choice id="standalone" title="Application autonome" description="Installée dans /Applications">
+        <pkg-ref id="com.strangelove.ondes.standalone"/>
+    </choice>
+    <pkg-ref id="com.strangelove.ondes.vst3" version="__VERSION__">vst3.pkg</pkg-ref>
+    <pkg-ref id="com.strangelove.ondes.au" version="__VERSION__">au.pkg</pkg-ref>
+    <pkg-ref id="com.strangelove.ondes.standalone" version="__VERSION__">standalone.pkg</pkg-ref>
+</installer-gui-script>

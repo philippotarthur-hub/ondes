@@ -1,0 +1,78 @@
+name: Compiler les installateurs
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  VERSION: 0.1.0
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configurer
+        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Compiler (VST3, AU, application)
+        run: cmake --build build --config Release --target Ondes_All -- -quiet
+
+      - name: Fabriquer le .pkg
+        run: ./installer/mac/build_pkg.sh "build/Ondes_artefacts/Release" "$VERSION" dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ondes-macOS
+          path: dist/*.pkg
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configurer
+        run: cmake -B build -A x64
+
+      - name: Compiler (VST3, application)
+        run: cmake --build build --config Release --target Ondes_All
+
+      - name: Installer Inno Setup si besoin
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Fabriquer le .exe d'installation
+        shell: pwsh
+        run: |
+          $src = Resolve-Path "build\Ondes_artefacts\Release"
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" "/DSrcDir=$src" "/Odist" "installer\windows\Ondes.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ondes-Windows
+          path: dist/*.exe
+
+  release:
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Ondes ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          body: Ondes (Strangelove). Installateurs Mac (.pkg, Intel et Apple Silicon) et Windows (.exe, 64 bits).
+          files: out/*
+          overwrite_files: true
